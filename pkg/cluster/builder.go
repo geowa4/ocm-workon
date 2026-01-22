@@ -21,6 +21,9 @@ var envrcContent string
 //go:embed dotenv
 var dotenvContent string
 
+//go:embed mcp.json
+var mcpContent string
+
 type WorkConfig struct {
 	ClusterBase         string
 	Environment         string
@@ -82,6 +85,10 @@ func (w *WorkConfig) Build() (string, error) {
 		if err := w.makeEnvrc(clusterDir); err != nil {
 			return "", err
 		}
+	}
+
+	if err := makeMcpConfig(clusterDir); err != nil {
+		return "", err
 	}
 
 	return clusterDir, nil
@@ -180,6 +187,24 @@ func makeNotesFile(clusterDir string) error {
 	_, err = notesFile.WriteString(fmt.Sprintf("%s---\n%s\n\n", notesPrefix, time.Now().Format("2006-01-02 15:04:05 Monday")))
 	if err != nil {
 		return fmt.Errorf("error writing to %s file in %s: %q", desiredFile, clusterDir, err)
+	}
+	return nil
+}
+
+func makeMcpConfig(clusterDir string) error {
+	mcpFilePath := clusterDir + utils.PathSep + ".mcp.json"
+	if _, err := os.Lstat(mcpFilePath); os.IsNotExist(err) {
+		mcpFile, err := os.OpenFile(mcpFilePath, os.O_CREATE|os.O_WRONLY, 0644)
+		if err != nil {
+			return fmt.Errorf("error creating .mcp.json file in %s: %q", clusterDir, err)
+		}
+		defer utils.CloseFileAndIgnoreErrors(mcpFile)
+
+		if _, err := mcpFile.WriteString(mcpContent); err != nil {
+			return fmt.Errorf("error writing to .mcp.json file in %s: %q", clusterDir, err)
+		}
+	} else if err != nil {
+		return fmt.Errorf("error checking .mcp.json file in %s: %q", clusterDir, err)
 	}
 	return nil
 }

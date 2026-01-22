@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "ocm-backplane": {
+      "command": "ocm",
+      "args": ["backplane", "mcp"],
+      "env": {}
+    }
+  }
+}
